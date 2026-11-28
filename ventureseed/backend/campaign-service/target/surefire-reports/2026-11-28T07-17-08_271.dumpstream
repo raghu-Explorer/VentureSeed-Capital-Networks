@@ -1,0 +1,5 @@
+# Created at 2026-11-28T07:17:44.182
+Boot Manifest-JAR contains absolute paths in classpath 'E:\VentureSeed — Digital Capital Campaign\ventureseed\backend\campaign-service\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

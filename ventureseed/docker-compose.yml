@@ -1,0 +1,107 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  eureka:
+    build:
+      context: ./backend
+      dockerfile: eureka-server/Dockerfile
+    ports: ["8761:8761"]
+
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      EUREKA_SERVER_URL: http://eureka:8761/eureka/
+      INTERNAL_SERVICE_SECRET: ventureseedInternalServiceSecret2026
+    ports: ["8080:8080"]
+    depends_on: [eureka]
+
+  auth:
+    build:
+      context: ./backend
+      dockerfile: auth-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ventureseed_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_SERVER_URL: http://eureka:8761/eureka/
+      INTERNAL_SERVICE_SECRET: ventureseedInternalServiceSecret2026
+    ports: ["8084:8084"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+  campaign:
+    build:
+      context: ./backend
+      dockerfile: campaign-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ventureseed_campaign?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_SERVER_URL: http://eureka:8761/eureka/
+      INTERNAL_SERVICE_SECRET: ventureseedInternalServiceSecret2026
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+  contribution:
+    build:
+      context: ./backend
+      dockerfile: contribution-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ventureseed_contribution?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_SERVER_URL: http://eureka:8761/eureka/
+      INTERNAL_SERVICE_SECRET: ventureseedInternalServiceSecret2026
+    ports: ["8082:8082"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+    ports: ["5173:80"]
+    depends_on: [gateway]
+
+  payment:
+    build:
+      context: ./backend
+      dockerfile: payment-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ventureseed_payment?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_SERVER_URL: http://eureka:8761/eureka/
+      INTERNAL_SERVICE_SECRET: ventureseedInternalServiceSecret2026
+    ports: ["8083:8083"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_started
+
+volumes:
+  mysql-data:

@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth/**,/api/auth/**
+        - id: campaign-service
+          uri: lb://CAMPAIGN-SERVICE
+          predicates:
+            - Path=/campaigns/**,/api/campaigns/**
+        - id: contribution-service
+          uri: lb://CONTRIBUTION-SERVICE
+          predicates:
+            - Path=/contributions/**,/api/contributions/**
+        - id: payment-service
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/payments/**,/api/payments/**
+
+jwt:
+  secret: ${JWT_SECRET:ventureseedSecretKeyForSigningJwtsMustBeAtLeast256BitsLongForHmacSha256SecurityVentureSeed2026}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

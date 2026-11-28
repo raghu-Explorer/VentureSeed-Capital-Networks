@@ -1,0 +1,12 @@
+com\ventureseed\contribution\ContributionServiceApplication.class
+com\ventureseed\contribution\client\CampaignClient.class
+com\ventureseed\contribution\repository\ContributionRepository.class
+com\ventureseed\contribution\client\CampaignClient$FundingUpdateRequest.class
+com\ventureseed\contribution\controller\ContributionController.class
+com\ventureseed\contribution\dto\CreateContributionRequest.class
+com\ventureseed\contribution\client\PaymentClient.class
+com\ventureseed\contribution\entity\ContributionStatus.class
+com\ventureseed\contribution\client\PaymentClient$ProcessPaymentRequest.class
+com\ventureseed\contribution\service\ContributionService.class
+com\ventureseed\contribution\entity\Contribution.class
+com\ventureseed\contribution\service\ContributionServiceImpl.class
